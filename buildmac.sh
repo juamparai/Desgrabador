@@ -1,14 +1,20 @@
-#!/bin/bash
-echo "Activando virtualenv..."
-source venv/bin/activate
+#!/usr/bin/env bash
+set -euo pipefail
+
+cd "$(dirname "$0")"
+
+if [ ! -x venv/bin/python ]; then
+    python3 -m venv venv
+fi
+
+venv/bin/pip install -r requirements.txt
+venv/bin/pyinstaller --noconfirm --clean --windowed --onedir \
+    --name Desgrabador \
+    --distpath "$(pwd)/dist" \
+    --workpath "$(pwd)/build" \
+    --specpath "$(pwd)" \
+    app.py
 
 echo ""
-echo "Instalando dependencias..."
-pip install -r requirements.txt
-
-echo ""
-echo "Construyendo .app para macOS..."
-pyinstaller -F --windowed --additional-hooks-dir=. --name "Desgrabador" desgrabador.py
-
-echo ""
-echo "Listo! La aplicacion esta en: dist/Desgrabador.app"
+echo "App en: dist/Desgrabador.app"
+echo "El modelo medium (~1.5 GB) se descarga la 1era vez en dist/modelos/"
